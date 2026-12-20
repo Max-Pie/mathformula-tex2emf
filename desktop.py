@@ -1132,9 +1132,9 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.warning_label)
 
         notes = QLabel(
-            "<b>PowerPoint：</b>用“复制 EMF”，在幻灯片里直接 Ctrl V，图片可任意缩放而保持清晰。"
-            "若想让它跟文字同行：双击进入文本框编辑状态、把光标放到插入点后再粘贴，"
-            "图片会嵌进文字流（分式偏低时手动微调）。<br><br>"
+            "<b>PowerPoint：</b>用“复制 EMF”，Ctrl V 后是独立图片，可任意缩放。"
+            "PPT 的文字框不支持行内图片；想让公式跟文字同行，"
+            "可以把整句（含文字）用 \\text{...} 渲染成一张图，或摆好后分组。<br><br>"
             "<b>Word 行内：</b>用“复制到 Word（基线对齐）”，分式、积分上下限和下标会按 TeX 深度自动对齐到正文基线。"
         )
         notes.setObjectName("note")
