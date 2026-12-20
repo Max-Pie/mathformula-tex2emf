@@ -59,7 +59,7 @@ from PySide6.QtWidgets import (
 )
 
 from mathformula import __version__
-from mathformula.clipboard import ClipboardError, copy_emf_with_baseline
+from mathformula.clipboard import ClipboardError, copy_emf, copy_word_inline
 from mathformula.core import (
     DATA_DIR,
     DEFAULT_FONT,
@@ -1038,7 +1038,7 @@ class MainWindow(QMainWindow):
         self.generate_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.generate_btn.setToolTip("生成公式（Ctrl+Enter）")
         self.generate_btn.clicked.connect(self._generate_clicked)
-        self.auto_copy = QCheckBox("生成后自动复制")
+        self.auto_copy = QCheckBox("生成后自动复制 EMF")
         self.auto_copy.setObjectName("autoCopy")
         self.auto_copy.setChecked(True)
         row.addWidget(self.generate_btn)
@@ -1104,21 +1104,23 @@ class MainWindow(QMainWindow):
 
         actions = QHBoxLayout()
         actions.setSpacing(8)
-        self.copy_emf_btn = QPushButton("复制")
+        self.copy_emf_btn = QPushButton("复制 EMF")
         self.copy_emf_btn.setObjectName("primary")
-        self.copy_emf_btn.setToolTip(
-            "PowerPoint / 画图得到普通 EMF；Word / WPS 粘贴为行内图片并自动按基线对齐"
-        )
         self.copy_emf_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.copy_emf_btn.clicked.connect(self._copy_emf)
         self.save_btn = QPushButton("下载 .emf")
         self.save_btn.setObjectName("secondary")
         self.save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.save_btn.clicked.connect(self._save_emf)
-        self.copy_emf_btn.setEnabled(False)
-        self.save_btn.setEnabled(False)
+        self.copy_word_btn = QPushButton("复制到 Word（基线对齐）")
+        self.copy_word_btn.setObjectName("secondary")
+        self.copy_word_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.copy_word_btn.clicked.connect(self._copy_word)
+        for button in (self.copy_emf_btn, self.save_btn, self.copy_word_btn):
+            button.setEnabled(False)
         actions.addWidget(self.copy_emf_btn)
         actions.addWidget(self.save_btn)
+        actions.addWidget(self.copy_word_btn)
         actions.addStretch(1)
         layout.addLayout(actions)
 
@@ -1130,9 +1132,8 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.warning_label)
 
         notes = QLabel(
-            "<b>PowerPoint：</b>点“复制”后直接 Ctrl V，得到普通矢量图片，可任意缩放。<br><br>"
-            "<b>Word / WPS：</b>同样点“复制”，粘贴为行内图片，会按 TeX 深度自动对齐正文基线，"
-            "分式、积分上下限和下标都不会偏高。"
+            "<b>PowerPoint：</b>用“复制 EMF”，在幻灯片里直接 Ctrl V，图片可任意缩放而保持清晰。<br><br>"
+            "<b>Word 行内：</b>用“复制到 Word（基线对齐）”，分式、积分上下限和下标会按 TeX 深度对齐到正文基线。"
         )
         notes.setObjectName("note")
         notes.setTextFormat(Qt.TextFormat.RichText)
@@ -1480,6 +1481,7 @@ class MainWindow(QMainWindow):
     def _set_copy_enabled(self, enabled: bool) -> None:
         self.copy_emf_btn.setEnabled(enabled)
         self.save_btn.setEnabled(enabled)
+        self.copy_word_btn.setEnabled(enabled)
 
     def _start_render(self, *, copy_after: bool) -> None:
         if self._thread is not None:
@@ -1579,10 +1581,17 @@ class MainWindow(QMainWindow):
         if self.result is None:
             return
         try:
-            # One copy puts both formats on the clipboard: plain EMF for
-            # PowerPoint/drawing apps, plus a baseline-corrected RTF run
-            # that Word/WPS prefer for inline pasting.
-            copy_emf_with_baseline(
+            copy_emf(self.result.emf_path)
+        except ClipboardError as exc:
+            self._warn(str(exc))
+            return
+        self._notify("✓ 已复制 EMF 到剪贴板")
+
+    def _copy_word(self) -> None:
+        if self.result is None:
+            return
+        try:
+            copy_word_inline(
                 self.result.emf_path,
                 self.result.width_pt,
                 self.result.height_pt,
@@ -1591,7 +1600,7 @@ class MainWindow(QMainWindow):
         except ClipboardError as exc:
             self._warn(str(exc))
             return
-        self._notify("✓ 已复制（Word 自动基线对齐）")
+        self._notify("✓ 已复制 Word 行内 RTF（基线对齐）")
 
     def _save_emf(self) -> None:
         if self.result is None:
