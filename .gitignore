@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# local scratch and test output
+.fonttest/
+*.log
+*.aux
+*.dvi
+
+# user-local data (never commit)
+*.emf
+preamble.tex
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

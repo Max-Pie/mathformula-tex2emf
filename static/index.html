@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MathFormula · TeX 转 EMF</title>
+  <link rel="icon" href="/static/favicon.svg?v=6" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="MathFormula 首页">
+        <img class="brand-mark" src="/static/favicon.svg" width="50" height="50" alt="">
+        <span class="brand-text">
+          <strong>MathFormula</strong>
+          <span>TeX → 透明矢量 EMF</span>
+        </span>
+      </a>
+      <div class="topbar-right">
+        <span class="pill pill-local">本机渲染</span>
+        <span class="engine-status" id="engine-status" role="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="engine-label">正在检测 LaTeX…</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="card editor-card" aria-labelledby="editor-title">
+        <div class="card-head">
+          <div>
+            <span class="eyebrow">01 / 输入</span>
+            <h1 id="editor-title">写下一个公式</h1>
+          </div>
+          <span class="head-note">不需要 <code>$</code> 符号</span>
+        </div>
+
+        <label class="sr-only" for="tex">TeX 公式</label>
+        <div class="tex-wrap">
+          <textarea id="tex" class="tex-input" rows="6" maxlength="12000" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="例如：\int_{-\infty}^{\infty} e^{-x^2}\,\mathrm{d}x = \sqrt{\pi}"></textarea>
+          <div class="tex-meta">
+            <span>支持 amsmath · mathtools · bm · xcolor</span>
+            <span id="tex-count">0 字符</span>
+          </div>
+        </div>
+
+        <div class="examples" aria-label="示例公式">
+          <span class="examples-label">试试</span>
+          <button type="button" class="example-chip" data-example="gauss">高斯积分</button>
+          <button type="button" class="example-chip" data-example="euler">欧拉恒等式</button>
+          <button type="button" class="example-chip" data-example="schrodinger">薛定谔方程</button>
+          <button type="button" class="example-chip" data-example="matrix">矩阵</button>
+        </div>
+
+        <div class="control-grid">
+          <div class="field">
+            <label for="size">字号</label>
+            <div class="number-control">
+              <button type="button" class="step-button" id="size-down" aria-label="减小字号">−</button>
+              <input id="size" type="number" min="6" max="200" step="0.5" value="24" inputmode="decimal">
+              <span class="unit">pt</span>
+              <button type="button" class="step-button" id="size-up" aria-label="增大字号">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">公式样式</span>
+            <div class="segmented" role="group" aria-label="公式样式">
+              <button type="button" class="segment is-active" data-display="true">展示</button>
+              <button type="button" class="segment" data-display="false">行内</button>
+            </div>
+          </div>
+          <div class="field field-color">
+            <label for="color">颜色</label>
+            <div class="color-control">
+              <input id="color" type="color" value="#000000" aria-label="公式颜色">
+              <span id="color-label">#000000</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="size-presets" aria-label="常用字号">
+          <span class="presets-label">常用</span>
+          <button type="button" class="preset" data-size="12">12</button>
+          <button type="button" class="preset" data-size="16">16</button>
+          <button type="button" class="preset" data-size="20">20</button>
+          <button type="button" class="preset" data-size="24">24</button>
+          <button type="button" class="preset" data-size="28">28</button>
+          <button type="button" class="preset" data-size="32">32</button>
+          <button type="button" class="preset" data-size="36">36</button>
+          <button type="button" class="preset" data-size="48">48</button>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="render" class="button button-primary">
+            <span id="render-label">生成公式</span>
+            <kbd>Ctrl ↵</kbd>
+          </button>
+          <label class="check">
+            <input type="checkbox" id="auto-copy" checked>
+            <span>生成后自动复制 EMF</span>
+          </label>
+        </div>
+
+        <div id="error" class="error-panel" role="alert" hidden>
+          <div class="error-title">
+            <span id="error-title">渲染失败</span>
+            <button type="button" id="error-close" class="icon-button" aria-label="关闭错误提示">×</button>
+          </div>
+          <p id="error-message"></p>
+          <details id="error-log-wrap" hidden>
+            <summary>查看 LaTeX 日志</summary>
+            <pre id="error-log"></pre>
+          </details>
+        </div>
+
+        <details class="advanced">
+          <summary>
+            <span>高级设置</span>
+            <span class="summary-note">额外宏包 / 自定义命令</span>
+          </summary>
+          <div class="advanced-body">
+            <label for="preamble">额外导言区</label>
+            <textarea id="preamble" rows="3" maxlength="6000" spellcheck="false" placeholder="例如：\usepackage{physics}"></textarea>
+            <p class="small-note">内容会插入到基础宏包之后、<code>\begin{document}</code> 之前。不要写 <code>\begin{document}</code>。</p>
+          </div>
+        </details>
+
+        <div class="recent" id="recent-wrap" hidden>
+          <div class="recent-head">
+            <span class="eyebrow">最近</span>
+            <button type="button" id="clear-history" class="text-button">清空</button>
+          </div>
+          <div id="recent-list" class="recent-list"></div>
+        </div>
+      </section>
+
+      <section class="card preview-card" aria-labelledby="preview-title">
+        <div class="card-head preview-head">
+          <div>
+            <span class="eyebrow">02 / 预览</span>
+            <h2 id="preview-title">矢量画面</h2>
+          </div>
+          <div class="preview-meta" id="dimensions">—</div>
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="stage-inner" id="stage-inner">
+            <img id="preview" alt="公式实时预览" hidden>
+            <div class="placeholder" id="placeholder">
+              <span class="placeholder-mark" aria-hidden="true">√</span>
+              <span id="placeholder-text">输入 TeX 后，点击“生成公式”</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-actions" id="result-actions" hidden>
+          <button type="button" class="button button-primary" id="copy-emf">复制 EMF</button>
+          <a class="button button-secondary" id="download-emf" href="#">下载 .emf</a>
+          <button type="button" class="button button-secondary" id="copy-word" title="写入 Word 通用 RTF，按 TeX 深度校正基线">复制到 Word（基线对齐）</button>
+        </div>
+
+        <div class="result-note" id="result-note" hidden>
+          <span class="result-ok">已就绪</span>
+          <span id="result-info"></span>
+        </div>
+
+        <div class="usage-note">
+          <p><strong>PowerPoint：</strong>用“复制 EMF”，在幻灯片里直接 <kbd>Ctrl V</kbd>，图片可任意缩放而保持清晰。</p>
+          <p><strong>Word 行内：</strong>用“复制到 Word（基线对齐）”，分式、积分上下限和下标会按 TeX 深度对齐到正文基线。</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>纯本地运行 · 公式与图片不会上传</span>
+      <span>LaTeX 排版 · 矢量轮廓 · 透明背景</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">MathFormula 需要 JavaScript 才能运行。请使用启用 JavaScript 的浏览器打开。</div>
+  </noscript>
+</body>
+</html>
