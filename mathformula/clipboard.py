@@ -165,3 +165,39 @@ def copy_word_inline(
         _set_bytes(clipboard_format, rtf + b"\x00")
     finally:
         _close_clipboard()
+
+
+def copy_emf_with_baseline(
+    emf_path: str | Path,
+    width_pt: float,
+    height_pt: float,
+    depth_pt: float,
+) -> None:
+    """Copy the EMF and a baseline-corrected Word RTF fragment together.
+
+    Both formats live on the clipboard at the same time, so each target
+    program picks whichever it understands:
+
+    - Word / WPS 文字 prefer the rich RTF run, which embeds the same EMF
+      with a ``\\dn`` offset so the formula aligns with the text baseline;
+    - PowerPoint and drawing programs ignore the RTF and take the plain
+      CF_ENHMETAFILE, which is what a slide wants.
+    """
+    if os.name != "nt":
+        raise ClipboardError("剪贴板功能目前只支持 Windows。")
+    path = Path(emf_path)
+    if not path.is_file():
+        raise ClipboardError("EMF 文件不存在。")
+    rtf = build_inline_rtf(path, width_pt, height_pt, depth_pt)
+    clipboard_format = _user32.RegisterClipboardFormatW("Rich Text Format")
+    if not clipboard_format:
+        raise ClipboardError(f"无法注册 RTF 剪贴板格式：{_winerror()}")
+    _open_clipboard()
+    try:
+        if not _user32.EmptyClipboard():
+            raise ClipboardError(f"无法清空剪贴板：{_winerror()}")
+        _set_emf(path)
+        # Include the trailing NUL expected by string-like clipboard formats.
+        _set_bytes(clipboard_format, rtf + b"\x00")
+    finally:
+        _close_clipboard()
