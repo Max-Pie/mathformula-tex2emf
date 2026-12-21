@@ -200,6 +200,7 @@ python cli.py "x^2+\alpha" --font stix2 -o stix.emf
 ```text
 MathFormula/
 ├─ desktop.py                  原生桌面应用入口（PySide6 / Qt）
+├─ mcp_server.py               MCP 服务器（AI Agent 无界面调用入口）
 ├─ app.py                      旧版网页模式（保留，备用）
 ├─ cli.py                      命令行入口
 ├─ MathFormula.exe              原生启动器（由 installer/launcher.c 编译）
@@ -222,6 +223,36 @@ MathFormula/
 ├─ tests/test_smoke.py         冒烟测试
 └─ README.md
 ```
+
+## MCP：让 AI Agent 直接调用
+
+本仓库自带一个 MCP（Model Context Protocol）服务器，任何支持 MCP 的 AI Agent 都能无图形界面地发现并调用渲染能力：
+
+```bash
+pip install "mcp<2"
+python mcp_server.py        # stdio 传输，挂在 agent 配置里即可
+```
+
+客户端注册示例（Claude Desktop 等通用写法）：
+
+```json
+{
+  "mcpServers": {
+    "mathformula": {
+      "command": "python",
+      "args": ["D:/path/to/MathFormula/mcp_server.py"]
+    }
+  }
+}
+```
+
+提供三个工具：
+
+- `render(tex, size_pt, display, color, font, preamble)` —— 渲染并返回 JSON：EMF/SVG 文件路径、完整 SVG 源码、宽/高/**深度**（基线对齐用）、缓存命中与宏包冲突警告；
+- `status()` —— 检查 TeX Live 是否就绪；
+- `fonts()` —— 列出可用数学字体。
+
+渲染核心不依赖 Qt，纯 Python + TeX Live 即可运行，适合服务器等无图形环境。
 
 ## 旧版网页模式（备用）
 
