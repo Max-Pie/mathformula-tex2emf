@@ -1,4 +1,4 @@
-﻿# MathFormula installer: registers the app where it already lives.
+# MathFormula installer: registers the app where it already lives.
 # No files are copied. Creates shortcuts and an uninstall entry (HKCU)
 # pointing at this folder.
 # Run via: installer\install.ps1  or  安装 MathFormula.bat
@@ -75,6 +75,29 @@ if (Test-TexLive) {
 } else {
     Write-Warning "TeX Live (latex + dvisvgm) not detected. The app will start,"
     Write-Warning "but rendering needs TeX Live: https://tug.org/texlive/"
+}
+
+# ---- regenerate the DSH MCP bundle patch with this machine's paths ----------
+$bundleDir = Join-Path $AppDir "dsh-bundle"
+if (Test-Path $bundleDir) {
+    $pythonFwd = ($pythonExe -replace '\\', '/')
+    $appFwd = ($AppDir -replace '\\', '/')
+    $patch = @"
+- insert:
+    - id: mathformula-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: mathformula
+        transport: stdio
+        command: '$pythonFwd'
+        args:
+          - '$appFwd/mcp_server.py'
+        cwd: '$appFwd'
+        failOnStartupError: true
+"@
+    Set-Content -Path (Join-Path $bundleDir "cordis.patch.yml") -Value $patch -Encoding UTF8
+    Write-Host "DSH bundle : cordis.patch.yml regenerated with this machine's paths"
+    Write-Host "             In Token Works: Plugins -> Add plugin -> select $bundleDir"
 }
 
 # ---- shortcuts (prefer the native launcher exe) -------------------------------

@@ -246,7 +246,7 @@ python mcp_server.py        # stdio 传输，挂在 agent 配置里即可
 }
 ```
 
-词元工坊（DSH）用户可以直接安装仓库里的 `dsh-bundle/`（纯配置 bundle，`Plugins → Add plugin` 或插件管理器），即插即用。
+词元工坊（DSH）用户：仓库里 `dsh-bundle/` 是纯配置 bundle，但其中的路径**只是示例**。在本机跑一次 `安装 MathFormula.bat`（它会自动探测 Python 并重新生成 `dsh-bundle/cordis.patch.yml`），然后在词元工坊的 **Plugins → Add plugin** 里选择 `dsh-bundle` 文件夹即可。其他 MCP 客户端（如 Claude Desktop）则手动把上面 JSON 里的路径改成自己的实际路径。
 
 提供三个工具：
 

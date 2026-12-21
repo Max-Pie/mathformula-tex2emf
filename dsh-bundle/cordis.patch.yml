@@ -1,4 +1,4 @@
-- insert:
+﻿- insert:
     - id: mathformula-mcp
       name: '@deepseek-ai/dsh-mcp-client'
       config:
