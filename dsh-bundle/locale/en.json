@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "MathFormula renderer",
+    "description": "Exposes the local MathFormula tools (render TeX to transparent vector EMF/SVG, status, fonts) to the agent.",
+    "detail": "docs/DETAIL.md"
+  }
+}

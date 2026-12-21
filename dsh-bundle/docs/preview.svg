@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#F2EFE8"/>
+  <rect x="40" y="130" width="150" height="100" rx="14" fill="#FFFDF8" stroke="#D8D1C3"/>
+  <text x="115" y="172" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" fill="#1B2824">AI agent</text>
+  <text x="115" y="196" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#71807A">render(...)  →</text>
+  <rect x="250" y="130" width="150" height="100" rx="14" fill="#126B5A"/>
+  <text x="325" y="172" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" fill="#FFFDF8">mcp_server.py</text>
+  <text x="325" y="196" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#CFE7DF">stdio (JSON-RPC)</text>
+  <rect x="460" y="130" width="150" height="100" rx="14" fill="#FFFDF8" stroke="#D8D1C3"/>
+  <text x="535" y="172" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" fill="#1B2824">TeX Live</text>
+  <text x="535" y="196" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#71807A">latex → dvisvgm</text>
+  <path d="M190 180h60m-10-8 10 8-10 8" fill="none" stroke="#71807A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M400 180h60m-10-8 10 8-10 8" fill="none" stroke="#71807A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="320" y="290" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#34423D">公式 → 透明矢量 EMF / SVG（全程本地，结果缓存）</text>
+</svg>

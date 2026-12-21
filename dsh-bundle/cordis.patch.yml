@@ -1,0 +1,11 @@
+- insert:
+    - id: mathformula-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: mathformula
+        transport: stdio
+        command: 'C:/Users/18203/AppData/Local/Programs/Python/Python314/python.exe'
+        args:
+          - 'D:/Program Files/MathFormula/mcp_server.py'
+        cwd: 'D:/Program Files/MathFormula'
+        failOnStartupError: true

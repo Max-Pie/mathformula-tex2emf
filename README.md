@@ -246,6 +246,8 @@ python mcp_server.py        # stdio 传输，挂在 agent 配置里即可
 }
 ```
 
+词元工坊（DSH）用户可以直接安装仓库里的 `dsh-bundle/`（纯配置 bundle，`Plugins → Add plugin` 或插件管理器），即插即用。
+
 提供三个工具：
 
 - `render(tex, size_pt, display, color, font, preamble)` —— 渲染并返回 JSON：EMF/SVG 文件路径、完整 SVG 源码、宽/高/**深度**（基线对齐用）、缓存命中与宏包冲突警告；

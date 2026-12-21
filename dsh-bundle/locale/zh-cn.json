@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "MathFormula 公式渲染",
+    "description": "把本地 MathFormula 的工具（LaTeX 公式转透明矢量 EMF/SVG、状态检查、字体列表）接入 agent。",
+    "detail": "docs/DETAIL.md"
+  }
+}
