@@ -193,7 +193,7 @@ python cli.py "x^2+y^2" --size 24 --color "#126b5a" -o q.emf
 python cli.py "x^2+\alpha" --font stix2 -o stix.emf
 ```
 
-`--font` 可取 `cm`（默认）、`stix2`、`newtx`。加入 `--preamble-file preamble.tex` 可以加载自定义宏包/宏；`--json` 输出机器可读信息。命令行只生成 EMF，不写剪贴板。
+`--font` 可取 `cm`（默认）、`stix2`、`newtx`。加入 `--preamble-file preamble.tex` 可以加载自定义宏包/宏；`--copy word` / `--copy emf` 在生成后把基线对齐 RTF / 纯 EMF 放上剪贴板；`--json` 输出机器可读信息。命令行不打开任何界面。
 
 ## 目录结构
 
@@ -248,11 +248,14 @@ python mcp_server.py        # stdio 传输，挂在 agent 配置里即可
 
 词元工坊（DSH）用户：仓库里 `dsh-bundle/` 是纯配置 bundle，但其中的路径**只是示例**。在本机跑一次 `安装 MathFormula.bat`（它会自动探测 Python 并重新生成 `dsh-bundle/cordis.patch.yml`），然后在词元工坊的 **Plugins → Add plugin** 里选择 `dsh-bundle` 文件夹即可。其他 MCP 客户端（如 Claude Desktop）则手动把上面 JSON 里的路径改成自己的实际路径。
 
-提供三个工具：
+提供四个工具：
 
 - `render(tex, size_pt, display, color, font, preamble)` —— 渲染并返回 JSON：EMF/SVG 文件路径、完整 SVG 源码、宽/高/**深度**（基线对齐用）、缓存命中与宏包冲突警告；
+- `copy_to_clipboard(emf_path, target, width_pt, height_pt, depth_pt)` —— 把渲染结果放上剪贴板：`target="word"` 为基线对齐 RTF（Word 行内粘贴），`target="emf"` 为纯 EMF（PowerPoint 用）；
 - `status()` —— 检查 TeX Live 是否就绪；
 - `fonts()` —— 列出可用数学字体。
+
+命令行同样支持复制：`--copy word`（基线对齐）/ `--copy emf`。
 
 渲染核心不依赖 Qt，纯 Python + TeX Live 即可运行，适合服务器等无图形环境。
 
@@ -319,4 +322,4 @@ Windows 剪贴板同一时刻只能被一个程序占用。稍等一秒再点，
 
 ## 版本
 
-当前版本 `1.3.1`。
+当前版本 `1.3.2`。

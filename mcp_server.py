@@ -25,6 +25,7 @@ import json
 from mcp.server.fastmcp import FastMCP
 
 from mathformula import __version__
+from mathformula.clipboard import ClipboardError, copy_emf, copy_word_inline
 from mathformula.core import (
     DEFAULT_FONT,
     FONT_OPTIONS,
@@ -118,6 +119,47 @@ def fonts() -> str:
         ensure_ascii=False,
         indent=2,
     )
+
+
+@mcp.tool()
+def copy_to_clipboard(
+    emf_path: str,
+    target: str = "word",
+    width_pt: float = 0.0,
+    height_pt: float = 0.0,
+    depth_pt: float = 0.0,
+) -> str:
+    """Put a previously rendered EMF on the Windows clipboard.
+
+    Args:
+        emf_path: EMF path as returned by render().
+        target: "word" = paste-ready for Microsoft Word: an RTF run that
+            embeds the EMF and lowers it by the TeX depth (depth_pt) so an
+            inline picture aligns with the surrounding text baseline.
+            "emf" = plain CF_ENHMETAFILE, for PowerPoint and drawing apps.
+        width_pt / height_pt / depth_pt: the values returned by render();
+            required for target "word", ignored for "emf".
+
+    Returns JSON with the formats placed on the clipboard. Note that a
+    combined EMF+RTF clipboard makes PowerPoint paste a text box, so the
+    two targets are mutually exclusive.
+    """
+    if target not in ("word", "emf"):
+        return json.dumps({"error": "target must be 'word' or 'emf'"})
+    try:
+        if target == "word":
+            if not (width_pt > 0 and height_pt > 0 and depth_pt >= 0):
+                return json.dumps(
+                    {"error": "target 'word' requires width_pt, height_pt and depth_pt from render()"}
+                )
+            copy_word_inline(emf_path, width_pt, height_pt, depth_pt)
+            placed = ["Rich Text Format (EMF embedded, baseline lowered)"]
+        else:
+            copy_emf(emf_path)
+            placed = ["CF_ENHMETAFILE"]
+    except ClipboardError as exc:
+        return json.dumps({"error": str(exc)})
+    return json.dumps({"copied": placed, "target": target}, ensure_ascii=False)
 
 
 def main() -> None:

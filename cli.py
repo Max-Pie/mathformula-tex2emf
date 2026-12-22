@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from mathformula import __version__
+from mathformula.clipboard import ClipboardError, copy_emf, copy_word_inline
 from mathformula.core import DEFAULT_FONT, FONT_OPTIONS, RenderError, render_formula
 
 
@@ -34,6 +35,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--preamble-file", help="file with extra LaTeX preamble (packages/macros)")
     parser.add_argument("--no-cache", action="store_true", help="always compile")
+    parser.add_argument(
+        "--copy",
+        choices=("none", "emf", "word"),
+        default="none",
+        help="also put the result on the Windows clipboard: emf = plain EMF; "
+        "word = RTF embedding the EMF with baseline correction for Word inline paste",
+    )
     parser.add_argument("--json", action="store_true", help="print machine-readable metadata")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
@@ -69,9 +77,25 @@ def main(argv: list[str] | None = None) -> int:
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(result.emf_path, destination)
 
+    if args.copy != "none":
+        try:
+            if args.copy == "emf":
+                copy_emf(result.emf_path)
+            else:
+                copy_word_inline(
+                    result.emf_path,
+                    result.width_pt,
+                    result.height_pt,
+                    result.depth_pt,
+                )
+        except ClipboardError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+
     if args.json:
         payload = result.public()
         payload["output"] = str(destination.resolve())
+        payload["clipboard"] = args.copy
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(f"EMF: {destination.resolve()}")
@@ -79,6 +103,9 @@ def main(argv: list[str] | None = None) -> int:
             f"{result.width_pt:.2f} x {result.height_pt:.2f} pt, "
             f"{result.size_pt:g} pt, {result.emf_bytes} bytes"
         )
+        if args.copy != "none":
+            what = "plain EMF" if args.copy == "emf" else "Word inline RTF (baseline aligned)"
+            print(f"clipboard: {what}")
     return 0
 
 

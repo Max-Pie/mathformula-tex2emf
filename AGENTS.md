@@ -28,7 +28,12 @@ python cli.py "\grad \mathbf{E}" --font stix2 --preamble-file mymacros.tex --jso
   `warning:` line on stderr lists what was removed.
 - `--json` prints machine-readable metadata: `output` (EMF path),
   `width_pt`, `height_pt`, `depth_pt` (baseline depth for Word inline
-  alignment), `emf_bytes`, `cached`, `elapsed_ms`, `warnings`.
+  alignment), `emf_bytes`, `cached`, `elapsed_ms`, `warnings`,
+  `clipboard`.
+- `--copy word` additionally puts a baseline-corrected RTF (EMF embedded,
+  lowered by `depth_pt`) on the Windows clipboard, ready for
+  Ctrl+V into Word text. `--copy emf` puts the plain EMF there instead
+  (PowerPoint target). Default is `--copy none` (file only).
 - On failure the exit code is 1 and stderr contains a human-readable
   error plus a LaTeX log excerpt.
 - Identical renders are served from an on-disk cache; add `--no-cache`
@@ -47,9 +52,12 @@ r.width_pt; r.height_pt; r.depth_pt; r.warnings
 
 ## MCP server
 
-`mcp_server.py` (stdio) exposes `render`, `status`, and `fonts` tools to
-any MCP-capable agent. Run with `pip install "mcp<2"`, then
-`python mcp_server.py`.
+`mcp_server.py` (stdio) exposes `render`, `status`, `fonts`, and
+`copy_to_clipboard` tools to any MCP-capable agent. Run with
+`pip install "mcp<2"`, then `python mcp_server.py`. For Word inline
+pasting call `render` first, then `copy_to_clipboard` with `target:
+"word"` and the `width_pt`/`height_pt`/`depth_pt` values from the render
+result.
 
 ## Notes
 
