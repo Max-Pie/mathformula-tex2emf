@@ -63,6 +63,8 @@ set MATHFORMULA_TEX_BIN=D:\your\texlive\2026\bin\windows
 
 ## 安装与卸载
 
+获取代码不需要 git：在 GitHub 仓库页面点 **Code → Download ZIP** 解压即可（或直接 `git clone`，效果相同）。
+
 双击 **`安装 MathFormula.bat`** 可把它作为正式程序登记到本机。程序**不复制、不挪窝**，仍然留在当前文件夹：
 
 - 自动创建/更新开始菜单和桌面快捷方式，指向当前目录的 `desktop.py`；
